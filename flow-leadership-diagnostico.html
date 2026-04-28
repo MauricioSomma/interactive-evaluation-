@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FLOW Leadership · Auto-diagnóstico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0a0a0c;
+    --bg-2:#101014;
+    --card:#16161c;
+    --card-2:#1c1c24;
+    --border:#26262f;
+    --text:#f5f5f7;
+    --muted:#8b8b94;
+    --pink:#f5a3c7;
+    --pink-2:#ff7eb3;
+    --pink-deep:#d65a8a;
+    --pink-glow:rgba(245,163,199,.18);
+    --red:#ef4444;
+    --amber:#f59e0b;
+    --green:#22c55e;
+    --radius:14px;
+    --shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;background:
+    radial-gradient(1100px 600px at 80% -10%, rgba(245,163,199,.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(255,126,179,.06), transparent 60%),
+    var(--bg);
+    overflow-x:hidden;
+  }
+  /* Wave decorative svg behind hero */
+  .wave-bg{position:absolute;inset:0;pointer-events:none;opacity:.35;z-index:0}
+  .container{max-width:980px;margin:0 auto;padding:32px 24px 80px;position:relative;z-index:1}
+  /* Header / Brand */
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:36px}
+  .brand-logo{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(135deg,#1a1a22,#0f0f14);border:1px solid var(--border)}
+  .brand-logo svg{width:28px;height:28px}
+  .brand-name{font-weight:700;letter-spacing:.18em;font-size:13px;color:var(--pink)}
+  .brand-name small{display:block;font-weight:400;letter-spacing:.04em;color:var(--muted);font-size:11px;margin-top:2px}
+  /* Progress */
+  .progress-wrap{position:sticky;top:0;background:rgba(10,10,12,.85);backdrop-filter:blur(10px);padding:14px 0;margin:-14px 0 28px;z-index:10;border-bottom:1px solid var(--border)}
+  .progress-bar{height:6px;background:#1c1c24;border-radius:99px;overflow:hidden;position:relative}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--pink-deep),var(--pink),var(--pink-2));border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 16px var(--pink-glow)}
+  .progress-meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .progress-meta .step-name{color:var(--text);font-weight:500;text-transform:none;letter-spacing:0}
+  /* Hero (welcome) */
+  .hero{padding:50px 0 30px;text-align:center}
+  .hero .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid var(--border);border-radius:99px;background:var(--card);font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-bottom:22px}
+  .hero .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink)}
+  .hero h1{font-family:'Playfair Display',serif;font-weight:600;font-size:54px;line-height:1.05;letter-spacing:-.02em;margin-bottom:18px}
+  .hero h1 .accent{background:linear-gradient(90deg,var(--pink),var(--pink-2));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+  .hero p.lede{color:var(--muted);max-width:620px;margin:0 auto 36px;font-size:17px}
+  .hero-meta{display:flex;justify-content:center;gap:36px;margin-bottom:42px;flex-wrap:wrap}
+  .hero-meta div{text-align:center}
+  .hero-meta .num{font-family:'Playfair Display',serif;font-size:32px;color:var(--pink);font-weight:600}
+  .hero-meta .label{font-size:11px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin-top:4px}
+  /* Buttons */
+  .btn{appearance:none;border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:15px;padding:14px 28px;border-radius:99px;transition:transform .15s ease, box-shadow .2s ease, background .2s ease}
+  .btn-primary{background:linear-gradient(135deg,var(--pink-2),var(--pink-deep));color:#1a0f15;box-shadow:0 8px 24px rgba(214,90,138,.35)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(214,90,138,.5)}
+  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--pink);color:var(--pink)}
+  .btn-row{display:flex;gap:12px;justify-content:space-between;margin-top:32px;flex-wrap:wrap}
+  /* Cards & sections */
+  .step{display:none}
+  .step.active{display:block;animation:fadeIn .5s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .block-tag{display:inline-block;padding:6px 14px;border-radius:6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:18px}
+  .block-tag.f{background:rgba(239,68,68,.12);color:#ff8b8b;border:1px solid rgba(239,68,68,.3)}
+  .block-tag.l{background:rgba(245,158,11,.12);color:#ffc463;border:1px solid rgba(245,158,11,.3)}
+  .block-tag.o{background:rgba(34,197,94,.12);color:#7be39e;border:1px solid rgba(34,197,94,.3)}
+  .block-tag.w{background:var(--pink-glow);color:var(--pink);border:1px solid rgba(245,163,199,.35)}
+  .block-tag.final{background:linear-gradient(135deg,var(--pink-glow),rgba(255,126,179,.1));color:var(--pink);border:1px solid var(--pink-deep)}
+  .step h2{font-family:'Playfair Display',serif;font-size:36px;font-weight:600;letter-spacing:-.01em;margin-bottom:12px;line-height:1.15}
+  .step .subtitle{color:var(--muted);font-size:16px;margin-bottom:30px}
+  .step .objective{padding:18px 22px;background:var(--card);border-left:3px solid var(--pink);border-radius:8px;margin-bottom:28px}
+  .step .objective .label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--pink);font-weight:700;margin-bottom:6px}
+  .step .objective p{color:var(--text);font-size:15px}
+  /* Slider rows */
+  .slider-row{padding:20px 22px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;transition:border-color .2s ease}
+  .slider-row:hover{border-color:#33333d}
+  .slider-row.touched{border-color:var(--pink-deep)}
+  .slider-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:16px;flex-wrap:wrap}
+  .slider-head .name{font-weight:600;font-size:16px}
+  .slider-head .name small{display:block;color:var(--muted);font-weight:400;font-size:13px;margin-top:3px}
+  .slider-head .value{font-family:'Playfair Display',serif;font-size:32px;font-weight:600;color:var(--pink);min-width:34px;text-align:right;line-height:1}
+  .slider-input-wrap{position:relative}
+  input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:6px;background:#1f1f28;border-radius:99px;outline:none}
+  input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--pink-2));cursor:pointer;border:3px solid #16161c;box-shadow:0 4px 12px rgba(245,163,199,.4);transition:transform .15s}
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--pink-2));cursor:pointer;border:3px solid #16161c;box-shadow:0 4px 12px rgba(245,163,199,.4)}
+  .scale-labels{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)}
+  .scale-labels span:first-child::before{content:"1 · "}
+  .scale-labels span:last-child::after{content:" · 5"}
+  /* Dynamic list rows (conversaciones, roles, tareas, energía, plan) */
+  .dynlist{margin-bottom:14px}
+  .dynrow{display:grid;gap:10px;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;align-items:center}
+  .dynrow input[type=text]{background:#0e0e13;border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-family:inherit;font-size:14px;width:100%}
+  .dynrow input[type=text]:focus{outline:none;border-color:var(--pink)}
+  .dynrow .mini-slider{display:flex;align-items:center;gap:10px}
+  .dynrow .mini-slider span{font-family:'Playfair Display',serif;color:var(--pink);font-size:20px;font-weight:600;min-width:18px;text-align:right}
+  .dynrow .del-btn{background:transparent;border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;line-height:1;transition:all .15s}
+  .dynrow .del-btn:hover{border-color:var(--red);color:var(--red)}
+  .dynrow.roles{grid-template-columns:1.5fr 1fr 1.4fr auto auto}
+  .dynrow.deleg{grid-template-columns:2fr 1fr auto}
+  .dynrow.deleg select{background:#0e0e13;border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-family:inherit;font-size:14px}
+  .dynrow.deleg select:focus{outline:none;border-color:var(--pink)}
+  .dynrow.energy{grid-template-columns:1.6fr auto auto}
+  .energy-toggle{display:flex;background:#0e0e13;border:1px solid var(--border);border-radius:99px;padding:3px;gap:2px}
+  .energy-toggle label{padding:6px 14px;border-radius:99px;font-size:13px;cursor:pointer;color:var(--muted);font-weight:500;transition:all .15s}
+  .energy-toggle input{display:none}
+  .energy-toggle input:checked+label.plus{background:rgba(34,197,94,.2);color:var(--green)}
+  .energy-toggle input:checked+label.minus{background:rgba(239,68,68,.2);color:var(--red)}
+  .dynrow.conv{grid-template-columns:2fr 1.2fr auto}
+  .dynrow.plan{grid-template-columns:2fr 1fr 1fr auto}
+  .add-btn{background:transparent;border:1px dashed var(--border);color:var(--muted);width:100%;padding:14px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:14px;transition:all .15s;margin-top:6px}
+  .add-btn:hover{border-color:var(--pink);color:var(--pink);border-style:solid}
+  .col-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px}
+  .dynheader{display:grid;gap:10px;padding:0 16px 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .dynheader.roles{grid-template-columns:1.5fr 1fr 1.4fr auto auto}
+  .dynheader.deleg{grid-template-columns:2fr 1fr auto}
+  .dynheader.energy{grid-template-columns:1.6fr auto auto}
+  .dynheader.conv{grid-template-columns:2fr 1.2fr auto}
+  .dynheader.plan{grid-template-columns:2fr 1fr 1fr auto}
+  /* Concepts box */
+  .concepts{padding:18px 22px;background:linear-gradient(135deg, rgba(245,163,199,.05), rgba(214,90,138,.02));border:1px solid var(--border);border-radius:var(--radius);margin-bottom:24px}
+  .concepts .label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--pink);font-weight:700;margin-bottom:10px}
+  .concepts ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+  .concepts ul li{padding:6px 14px;background:var(--card-2);border:1px solid var(--border);border-radius:99px;font-size:13px;color:var(--muted)}
+  /* Results */
+  .results{display:none}
+  .results.active{display:block;animation:fadeIn .5s ease}
+  .results-hero{text-align:center;padding:30px 0 40px}
+  .results-hero h1{font-family:'Playfair Display',serif;font-size:48px;font-weight:600;margin-bottom:10px;letter-spacing:-.01em}
+  .results-hero h1 .accent{background:linear-gradient(90deg,var(--pink),var(--pink-2));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+  .results-hero p{color:var(--muted)}
+  /* Global score gauge */
+  .global-score{display:flex;align-items:center;justify-content:center;gap:50px;margin:30px 0 40px;padding:36px;background:radial-gradient(ellipse at center, rgba(245,163,199,.08), transparent 70%),var(--card);border:1px solid var(--border);border-radius:24px;flex-wrap:wrap}
+  .gauge-wrap{position:relative;width:220px;height:220px}
+  .gauge-svg{transform:rotate(-90deg)}
+  .gauge-bg{fill:none;stroke:#1f1f28;stroke-width:18}
+  .gauge-fg{fill:none;stroke:url(#gaugeGrad);stroke-width:18;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)}
+  .gauge-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge-text .score{font-family:'Playfair Display',serif;font-size:64px;font-weight:600;line-height:1;color:var(--pink)}
+  .gauge-text .max{color:var(--muted);font-size:14px;margin-top:4px}
+  .global-summary{flex:1;min-width:280px}
+  .global-summary .verdict-label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+  .global-summary .verdict{font-family:'Playfair Display',serif;font-size:32px;font-weight:600;line-height:1.15;margin-bottom:12px}
+  .global-summary .verdict.red{color:#ff8b8b}
+  .global-summary .verdict.yellow{color:#ffc463}
+  .global-summary .verdict.green{color:#7be39e}
+  .global-summary p{color:var(--muted);font-size:15px;line-height:1.65}
+  /* Block grid */
+  .blocks-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:30px}
+  .block-card{padding:24px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);position:relative;overflow:hidden}
+  .block-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
+  .block-card.f::before{background:#ef4444}
+  .block-card.l::before{background:#f59e0b}
+  .block-card.o::before{background:#22c55e}
+  .block-card.w::before{background:var(--pink)}
+  .block-card .head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:16px;gap:12px}
+  .block-card .head .label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px}
+  .block-card .head h3{font-family:'Playfair Display',serif;font-size:24px;font-weight:600}
+  .block-card .head .score{font-family:'Playfair Display',serif;font-size:36px;font-weight:600;line-height:1;color:var(--pink)}
+  .block-card canvas{margin-top:8px;max-height:280px}
+  .block-card .insight{margin-top:14px;padding:12px 16px;background:var(--bg-2);border-left:3px solid var(--pink);border-radius:6px;font-size:14px;color:var(--text)}
+  .block-card .insight.red{border-left-color:var(--red)}
+  .block-card .insight.yellow{border-left-color:var(--amber)}
+  .block-card .insight.green{border-left-color:var(--green)}
+  .block-card .insight strong{color:var(--pink);font-weight:600;display:block;margin-bottom:3px;font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+  .block-card .insight.red strong{color:#ff8b8b}
+  .block-card .insight.yellow strong{color:#ffc463}
+  .block-card .insight.green strong{color:#7be39e}
+  /* Lineamientos */
+  .lineamientos{padding:30px;background:linear-gradient(135deg,var(--card),var(--card-2));border:1px solid var(--border);border-radius:24px;margin-bottom:30px}
+  .lineamientos h3{font-family:'Playfair Display',serif;font-size:24px;font-weight:600;margin-bottom:20px}
+  .lineamientos ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .lineamientos li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:var(--bg-2);border-radius:10px;font-size:15px}
+  .lineamientos li::before{content:"→";color:var(--pink);font-weight:700;flex-shrink:0}
+  /* Action plan */
+  .action-plan{padding:30px;background:linear-gradient(135deg,rgba(245,163,199,.06),rgba(214,90,138,.02));border:1px solid var(--pink-deep);border-radius:24px;margin-bottom:30px}
+  .action-plan h3{font-family:'Playfair Display',serif;font-size:28px;font-weight:600;margin-bottom:8px}
+  .action-plan h3 span{color:var(--pink)}
+  .action-plan p.intro{color:var(--muted);margin-bottom:20px}
+  .action-card{display:flex;gap:18px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:12px;align-items:center}
+  .action-card .num{font-family:'Playfair Display',serif;font-size:42px;font-weight:600;color:var(--pink);line-height:1;min-width:50px}
+  .action-card .body{flex:1}
+  .action-card .body h4{font-size:16px;font-weight:600;margin-bottom:4px}
+  .action-card .body .meta{font-size:13px;color:var(--muted)}
+  .action-card .badge{padding:6px 12px;background:var(--pink-glow);color:var(--pink);border-radius:99px;font-size:12px;font-weight:600}
+  /* Closing card */
+  .closing{padding:36px;background:radial-gradient(ellipse at top right, rgba(245,163,199,.12), transparent 70%),var(--card);border:1px solid var(--border);border-radius:24px;text-align:center;margin-bottom:30px}
+  .closing .quote{font-family:'Playfair Display',serif;font-size:24px;font-style:italic;line-height:1.4;margin-bottom:14px}
+  .closing .quote::before{content:"\201C";color:var(--pink);font-size:60px;line-height:0;display:block;margin-bottom:10px}
+  .closing .author{color:var(--muted);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  /* Print */
+  .print-btn{display:flex;justify-content:center;margin-top:20px}
+  @media print{
+    body{background:#fff;color:#000}
+    .progress-wrap,.btn-row,.print-btn,.add-btn{display:none!important}
+    .step{display:none!important}
+    .results{display:block!important}
+    .block-card,.lineamientos,.action-plan,.closing,.global-score{break-inside:avoid;background:#fff!important;border:1px solid #ddd!important;color:#000!important}
+    .results-hero h1,.block-card h3,.lineamientos h3,.action-plan h3{color:#000!important}
+    .global-summary p,.lineamientos li,.action-card .body{color:#222!important}
+  }
+  /* Mobile */
+  @media (max-width:720px){
+    .hero h1{font-size:38px}
+    .step h2{font-size:28px}
+    .blocks-grid{grid-template-columns:1fr}
+    .global-score{flex-direction:column;gap:20px;padding:24px}
+    .dynrow.roles,.dynrow.deleg,.dynrow.energy,.dynrow.conv,.dynrow.plan{grid-template-columns:1fr}
+    .dynheader{display:none}
+    .container{padding:20px 16px 60px}
+  }
+</style>
+</head>
+<body>
+
+<svg class="wave-bg" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f5a3c7" stop-opacity=".0"/>
+      <stop offset=".5" stop-color="#f5a3c7" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#ff7eb3" stop-opacity=".0"/>
+    </linearGradient>
+  </defs>
+  <path d="M0,80 C300,160 500,0 800,90 C1000,150 1100,60 1200,100" stroke="url(#waveGrad)" stroke-width="2" fill="none"/>
+  <path d="M0,140 C300,220 500,60 800,150 C1000,210 1100,120 1200,160" stroke="url(#waveGrad)" stroke-width="1.5" fill="none" opacity=".7"/>
+  <path d="M0,200 C300,280 500,120 800,210 C1000,270 1100,180 1200,220" stroke="url(#waveGrad)" stroke-width="1" fill="none" opacity=".5"/>
+</svg>
+
+<div class="container">
+
+  <!-- Header / brand -->
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path d="M2 8 C8 4, 14 12, 20 8 C24 5, 28 9, 30 7" stroke="#f5a3c7" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M2 14 C8 10, 14 18, 20 14 C24 11, 28 15, 30 13" stroke="#f5a3c7" stroke-width="2" stroke-linecap="round" fill="none" opacity=".75"/>
+        <path d="M2 20 C8 16, 14 24, 20 20 C24 17, 28 21, 30 19" stroke="#f5a3c7" stroke-width="2" stroke-linecap="round" fill="none" opacity=".5"/>
+        <path d="M2 26 C8 22, 14 30, 20 26 C24 23, 28 27, 30 25" stroke="#f5a3c7" stroke-width="2" stroke-linecap="round" fill="none" opacity=".3"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">PEOPLE FLOWING<small>Flow Leadership Program</small></div>
+    </div>
+  </div>
+
+  <!-- Progress (hidden on hero) -->
+  <div class="progress-wrap" id="progressWrap" style="display:none">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-meta">
+      <span class="step-name" id="stepName">Termómetro del equipo</span>
+      <span><span id="stepNum">1</span> / 10</span>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section id="hero" class="hero">
+    <span class="eyebrow">Auto-diagnóstico · Método FLOW</span>
+    <h1>Cómo crear equipos<br>que <span class="accent">rinden sin quemarse</span></h1>
+    <p class="lede">Un proceso simple en cuatro pasos para detectar qué está bloqueando a tu equipo, entender cómo tu liderazgo impacta y diseñar un contexto donde las personas fluyan.</p>
+    <div class="hero-meta">
+      <div><div class="num">10</div><div class="label">Ejercicios</div></div>
+      <div><div class="num">~15</div><div class="label">Minutos</div></div>
+      <div><div class="num">4</div><div class="label">Bloques FLOW</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="startFlow()">Comenzar diagnóstico →</button>
+  </section>
+
+  <!-- STEP 1: TERMÓMETRO -->
+  <section class="step" data-step="1">
+    <span class="block-tag f">Bloque F · Friction</span>
+    <h2>Termómetro del equipo</h2>
+    <p class="subtitle">Semana 1 — Evaluá el estado actual de tu equipo en cinco dimensiones clave.</p>
+    <div class="objective"><div class="label">🎯 Objetivo</div><p>Entender que el problema no es la gente, sino el contexto. El rendimiento es consecuencia del entorno que generamos.</p></div>
+    <div class="concepts"><div class="label">🧠 Conceptos clave</div><ul><li>Cultura = lo que pasa cuando el jefe no está</li><li>Silencio no es acuerdo</li><li>Rendimiento ⇐ contexto</li></ul></div>
+    <div id="ex1-sliders"></div>
+  </section>
+
+  <!-- STEP 2: MAPA DE FRICCIONES -->
+  <section class="step" data-step="2">
+    <span class="block-tag f">Bloque F · Friction</span>
+    <h2>Mapa de fricciones</h2>
+    <p class="subtitle">Semana 2 — Identificá qué está generando fricción en tu equipo. Cuanto más alto, más presente está esa fricción.</p>
+    <div class="objective"><div class="label">🎯 Objetivo</div><p>Detectar qué está bloqueando al equipo, distinguiendo fricción positiva (movimiento, debate sano) de fricción negativa (que paraliza).</p></div>
+    <div id="ex2-sliders"></div>
+  </section>
+
+  <!-- STEP 3: MOMENTOS CRÍTICOS -->
+  <section class="step" data-step="3">
+    <span class="block-tag f">Bloque F · Friction</span>
+    <h2>Momentos críticos</h2>
+    <p class="subtitle">¿Con qué frecuencia ves estos comportamientos en tu equipo? (1 = nunca · 5 = muy seguido)</p>
+    <div class="objective"><div class="label">🎯 Objetivo</div><p>Detectar patrones de comportamiento instalados. Lo que se repite, deja de ser un evento y se vuelve cultura.</p></div>
+    <div id="ex3-sliders"></div>
+  </section>
+
+  <!-- STEP 4: AUTO-DIAGNÓSTICO LIDERAZGO -->
+  <section class="step" data-step="4">
+    <span class="block-tag l">Bloque L · Leadership</span>
+    <h2>Auto-diagnóstico de liderazgo</h2>
+    <p class="subtitle">Semana 3 — Tomá conciencia del impacto propio. Sé honesto: nadie lo va a leer salvo vos.</p>
+    <div class="objective"><div class="label">🎯 Objetivo</div><p>Entender cómo tu liderazgo amplifica la cultura del equipo, para bien o para mal.</p></div>
+    <div class="concepts"><div class="label">🧠 Conceptos</div><ul><li>El líder amplifica cultura</li><li>Micromanagement</li><li>Liderazgo ansioso</li></ul></div>
+    <div id="ex4-sliders"></div>
+  </section>
+
+  <!-- STEP 5: CONVERSACIONES NO TENIDAS -->
+  <section class="step" data-step="5">
+    <span class="block-tag l">Bloque L · Leadership</span>
+    <h2>Conversaciones no tenidas</h2>
+    <p class="subtitle">Semana 4 — Listá las conversaciones que estás evitando y el impacto que tienen en el equipo.</p>
+    <div class="objective"><div class="label">🎯 Objetivo</div><p>Aprender a generar contextos de confianza. Las conversaciones no tenidas son deuda emocional acumulada.</p></div>
+    <div class="dynheader conv">
+      <div>Conversación que evito</div>
+      <div>Impacto (1-5)</div>
+      <div></div>
+    </div>
+    <div id="ex5-list" class="dynlist"></div>
+    <button class="add-btn" onclick="addRow('conv')">＋ Agregar conversación</button>
+  </section>
+
+  <!-- STEP 6: MAPA DE ROLES -->
+  <section class="step" data-step="6">
+    <span class="block-tag o">Bloque O · Organization</span>
+    <h2>Mapa de roles</h2>
+    <p class="subtitle">Semana 5 — Identificá tareas o procesos clave de tu equipo. ¿Quién las hace? ¿Qué tan claro está?</p>
+    <div class="objective"><div class="label">🎯 Objetivo</div><p>Detectar desorden operativo. Cuando los roles no están claros, las personas se duplican esfuerzo o nadie se hace cargo.</p></div>
+    <div class="dynheader roles">
+      <div>Tarea / proceso</div>
+      <div>Responsable</div>
+      <div>Claridad (1-5)</div>
+      <div>¿Duplicada?</div>
+      <div></div>
+    </div>
+    <div id="ex6-list" class="dynlist"></div>
+    <button class="add-btn" onclick="addRow('roles')">＋ Agregar tarea</button>
+  </section>
+
+  <!-- STEP 7: MATRIZ DE DELEGACIÓN -->
+  <section class="step" data-step="7">
+    <span class="block-tag o">Bloque O · Organization</span>
+    <h2>Matriz de delegación</h2>
+    <p class="subtitle">Semana 6 — Listá tareas que tenés hoy en tu plato y clasificalas: ¿la hacés vos, la delegás o la eliminás?</p>
+    <div class="objective"><div class="label">🎯 Objetivo</div><p>Eliminar ruido y sobrecarga. Lo que vos hacés, tu equipo no aprende a hacer.</p></div>
+    <div class="dynheader deleg">
+      <div>Tarea</div>
+      <div>Decisión</div>
+      <div></div>
+    </div>
+    <div id="ex7-list" class="dynlist"></div>
+    <button class="add-btn" onclick="addRow('deleg')">＋ Agregar tarea</button>
+  </section>
+
+  <!-- STEP 8: MAPA DE ENERGÍA -->
+  <section class="step" data-step="8">
+    <span class="block-tag w">Bloque W · Work with Flow</span>
+    <h2>Mapa de energía</h2>
+    <p class="subtitle">Semana 7 — Listá actividades del equipo. Marcá si te (les) dan energía o te (les) la quitan.</p>
+    <div class="objective"><div class="label">🎯 Objetivo</div><p>Entender la energía del equipo. Lo que drena en silencio termina apagando incluso al mejor talento.</p></div>
+    <div class="dynheader energy">
+      <div>Actividad</div>
+      <div>Tipo</div>
+      <div></div>
+    </div>
+    <div id="ex8-list" class="dynlist"></div>
+    <button class="add-btn" onclick="addRow('energy')">＋ Agregar actividad</button>
+  </section>
+
+  <!-- STEP 9: FLOW DEL EQUIPO -->
+  <section class="step" data-step="9">
+    <span class="block-tag w">Bloque W · Work with Flow</span>
+    <h2>Flow del equipo</h2>
+    <p class="subtitle">Semana 8 — Evaluá las cinco condiciones que permiten que un equipo entre en flow.</p>
+    <div class="objective"><div class="label">🎯 Objetivo</div><p>Integrar y sostener cambios. El flow no es un golpe de suerte: es el resultado de un diseño consciente.</p></div>
+    <div id="ex9-sliders"></div>
+  </section>
+
+  <!-- STEP 10: PLAN DE ACCIÓN -->
+  <section class="step" data-step="10">
+    <span class="block-tag final">Cierre · Plan de acción</span>
+    <h2>Tu plan de acción</h2>
+    <p class="subtitle">Listá acciones concretas que podrías tomar. Vamos a priorizar las TRES que combinen alto impacto y alta facilidad.</p>
+    <div class="objective"><div class="label">🎯 Regla del programa</div><p>No alcanza con detectar problemas. Hay que entender qué significan… y qué hacer con eso. Pocas acciones = foco. Muchas acciones = dispersión.</p></div>
+    <div class="dynheader plan">
+      <div>Acción concreta</div>
+      <div>Impacto (1-5)</div>
+      <div>Facilidad (1-5)</div>
+      <div></div>
+    </div>
+    <div id="ex10-list" class="dynlist"></div>
+    <button class="add-btn" onclick="addRow('plan')">＋ Agregar acción</button>
+  </section>
+
+  <!-- NAV BUTTONS -->
+  <div class="btn-row" id="navRow" style="display:none">
+    <button class="btn btn-ghost" id="prevBtn" onclick="prevStep()">← Anterior</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">Siguiente →</button>
+  </div>
+
+  <!-- RESULTS -->
+  <section id="results" class="results">
+    <div class="results-hero">
+      <span class="block-tag final">Diagnóstico FLOW</span>
+      <h1>Tu <span class="accent">mapa de liderazgo</span></h1>
+      <p>Lo que ves abajo no son solo números. Es una foto del contexto que estás generando hoy.</p>
+    </div>
+
+    <!-- Global gauge -->
+    <div class="global-score">
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" width="220" height="220">
+          <defs>
+            <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#d65a8a"/>
+              <stop offset=".5" stop-color="#f5a3c7"/>
+              <stop offset="1" stop-color="#ff7eb3"/>
+            </linearGradient>
+          </defs>
+          <circle class="gauge-bg" cx="110" cy="110" r="92"/>
+          <circle id="gaugeFg" class="gauge-fg" cx="110" cy="110" r="92" stroke-dasharray="578" stroke-dashoffset="578"/>
+        </svg>
+        <div class="gauge-text">
+          <div class="score" id="globalScore">0.0</div>
+          <div class="max">/ 5.0 global</div>
+        </div>
+      </div>
+      <div class="global-summary">
+        <div class="verdict-label">Verdict global</div>
+        <div class="verdict" id="globalVerdict">—</div>
+        <p id="globalSummary">—</p>
+      </div>
+    </div>
+
+    <!-- 4 block cards -->
+    <div class="blocks-grid">
+      <div class="block-card f">
+        <div class="head"><div><div class="label">Bloque F</div><h3>Friction</h3></div><div class="score" id="scoreF">—</div></div>
+        <canvas id="radarF"></canvas>
+        <div class="insight" id="insightF"></div>
+      </div>
+      <div class="block-card l">
+        <div class="head"><div><div class="label">Bloque L</div><h3>Leadership</h3></div><div class="score" id="scoreL">—</div></div>
+        <canvas id="radarL"></canvas>
+        <div class="insight" id="insightL"></div>
+      </div>
+      <div class="block-card o">
+        <div class="head"><div><div class="label">Bloque O</div><h3>Organization</h3></div><div class="score" id="scoreO">—</div></div>
+        <canvas id="radarO"></canvas>
+        <div class="insight" id="insightO"></div>
+      </div>
+      <div class="block-card w">
+        <div class="head"><div><div class="label">Bloque W</div><h3>Work with Flow</h3></div><div class="score" id="scoreW">—</div></div>
+        <canvas id="radarW"></canvas>
+        <div class="insight" id="insightW"></div>
+      </div>
+    </div>
+
+    <!-- Lineamientos -->
+    <div class="lineamientos">
+      <h3>🎯 Lineamientos para vos</h3>
+      <ul id="lineamientosList"></ul>
+    </div>
+
+    <!-- Action plan -->
+    <div class="action-plan">
+      <h3>🔥 Tus <span>3 acciones</span> de alto impacto</h3>
+      <p class="intro">Priorizadas por combinación de impacto + facilidad. Empezá por una.</p>
+      <div id="topActions"></div>
+    </div>
+
+    <!-- Closing -->
+    <div class="closing">
+      <div class="quote">El problema nunca fue tu equipo. El cambio empieza en cómo diseñás el contexto.</div>
+      <div class="author">— Método FLOW</div>
+    </div>
+
+    <div class="print-btn">
+      <button class="btn btn-primary" onclick="window.print()">Descargar / imprimir resultados</button>
+      <button class="btn btn-ghost" style="margin-left:12px" onclick="restart()">Volver a empezar</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ================== STATE & CONFIG ================== */
+const state = {
+  current: 0, // 0 = hero, 1..10 = steps, 11 = results
+  ex1: {}, ex2: {}, ex3: {}, ex4: {}, ex9: {},
+  ex5: [], ex6: [], ex7: [], ex8: [], ex10: []
+};
+
+const stepNames = [
+  "Bienvenida",
+  "Termómetro del equipo",
+  "Mapa de fricciones",
+  "Momentos críticos",
+  "Auto-diagnóstico de liderazgo",
+  "Conversaciones no tenidas",
+  "Mapa de roles",
+  "Matriz de delegación",
+  "Mapa de energía",
+  "Flow del equipo",
+  "Plan de acción"
+];
+
+/* Slider definitions per exercise */
+const sliderDefs = {
+  ex1: [
+    {key:"energia", name:"Energía", desc:"agotados ←→ energizados"},
+    {key:"participacion", name:"Participación", desc:"silencio ←→ participación activa"},
+    {key:"confianza", name:"Confianza", desc:"miedo ←→ libertad"},
+    {key:"autonomia", name:"Autonomía", desc:"dependencia total ←→ autonomía"},
+    {key:"claridad", name:"Claridad", desc:"confusión ←→ claridad"}
+  ],
+  ex2: [
+    {key:"miedo", name:"Miedo al error", desc:"búsqueda de culpables"},
+    {key:"burocracia", name:"Burocracia", desc:"aprobaciones infinitas"},
+    {key:"confusion", name:"Falta de claridad", desc:"nadie decide"},
+    {key:"sobrecarga", name:"Sobrecarga", desc:"todo es urgente"},
+    {key:"comunicacion", name:"Mala comunicación", desc:"info que no circula"}
+  ],
+  ex3: [
+    {key:"culpables", name:"Búsqueda de culpables", desc:"cuando algo sale mal, se busca a quién señalar"},
+    {key:"silencio", name:"Silencio en reuniones", desc:"la gente no opina aunque tenga algo que decir"},
+    {key:"conflictos", name:"Conflictos no resueltos", desc:"quedan latentes y vuelven a aparecer"},
+    {key:"decisiones", name:"Decisiones poco claras", desc:"nadie sabe qué se decidió ni quién lo hace"},
+    {key:"reconocimiento", name:"Falta de reconocimiento", desc:"el buen trabajo pasa desapercibido"}
+  ],
+  ex4: [
+    {key:"delego", name:"Delego decisiones", desc:"nunca ←→ siempre"},
+    {key:"feedback", name:"Doy feedback", desc:"evito ←→ frecuente"},
+    {key:"escucho", name:"Escucho", desc:"poco ←→ mucho"},
+    {key:"confianza", name:"Genero confianza", desc:"miedo ←→ seguridad"}
+  ],
+  ex9: [
+    {key:"foco", name:"Foco", desc:"el equipo puede concentrarse sin interrupciones"},
+    {key:"autonomia", name:"Autonomía", desc:"deciden cómo hacer su trabajo"},
+    {key:"claridad", name:"Claridad de objetivos", desc:"saben qué se espera y por qué"},
+    {key:"reconocimiento", name:"Reconocimiento", desc:"sienten que su aporte se valora"},
+    {key:"energia", name:"Energía sostenible", desc:"trabajan duro sin agotarse"}
+  ]
+};
+
+/* ================== INIT ================== */
+function buildSliders(exKey){
+  const el = document.getElementById(`${exKey}-sliders`);
+  const defs = sliderDefs[exKey];
+  el.innerHTML = defs.map(d => `
+    <div class="slider-row" data-key="${d.key}">
+      <div class="slider-head">
+        <div class="name">${d.name}<small>${d.desc}</small></div>
+        <div class="value" id="${exKey}-${d.key}-val">3</div>
+      </div>
+      <div class="slider-input-wrap">
+        <input type="range" min="1" max="5" step="1" value="3"
+          oninput="onSlider('${exKey}','${d.key}',this.value)">
+        <div class="scale-labels"><span>bajo</span><span>alto</span></div>
+      </div>
+    </div>
+  `).join("");
+  defs.forEach(d => state[exKey][d.key] = 3);
+}
+
+function onSlider(exKey, key, val){
+  state[exKey][key] = +val;
+  document.getElementById(`${exKey}-${key}-val`).textContent = val;
+  document.querySelector(`[data-step="${exKey.replace("ex","")}"] [data-key="${key}"]`)?.classList.add("touched");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  buildSliders("ex1");
+  buildSliders("ex2");
+  buildSliders("ex3");
+  buildSliders("ex4");
+  buildSliders("ex9");
+  // Pre-fill 1 row in dynamic lists for UX
+  ["conv","roles","deleg","energy","plan"].forEach(t => addRow(typeMap(t),true));
+});
+
+function typeMap(short){return short}
+
+/* ================== DYNAMIC LISTS ================== */
+let rowCounters = {conv:0,roles:0,deleg:0,energy:0,plan:0};
+function addRow(type, silent){
+  const id = ++rowCounters[type];
+  const containerId = ({conv:"ex5-list",roles:"ex6-list",deleg:"ex7-list",energy:"ex8-list",plan:"ex10-list"})[type];
+  const container = document.getElementById(containerId);
+  let html = "";
+  if(type==="conv"){
+    html = `<div class="dynrow conv" data-id="${id}">
+      <input type="text" placeholder="Ej: 'no le digo que no está cumpliendo'" oninput="updateDyn('conv',${id},'text',this.value)">
+      <div class="mini-slider">
+        <input type="range" min="1" max="5" value="3" style="flex:1" oninput="updateDyn('conv',${id},'impact',+this.value);this.nextElementSibling.textContent=this.value">
+        <span>3</span>
+      </div>
+      <button class="del-btn" onclick="delRow('conv',${id})">×</button>
+    </div>`;
+  } else if(type==="roles"){
+    html = `<div class="dynrow roles" data-id="${id}">
+      <input type="text" placeholder="Tarea o proceso" oninput="updateDyn('roles',${id},'task',this.value)">
+      <input type="text" placeholder="Responsable" oninput="updateDyn('roles',${id},'owner',this.value)">
+      <div class="mini-slider">
+        <input type="range" min="1" max="5" value="3" style="flex:1" oninput="updateDyn('roles',${id},'clarity',+this.value);this.nextElementSibling.textContent=this.value">
+        <span>3</span>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px"><input type="checkbox" onchange="updateDyn('roles',${id},'duplicated',this.checked)" style="accent-color:var(--pink)"> Sí</label>
+      <button class="del-btn" onclick="delRow('roles',${id})">×</button>
+    </div>`;
+  } else if(type==="deleg"){
+    html = `<div class="dynrow deleg" data-id="${id}">
+      <input type="text" placeholder="Tarea concreta" oninput="updateDyn('deleg',${id},'task',this.value)">
+      <select onchange="updateDyn('deleg',${id},'decision',this.value)">
+        <option value="yo">Yo hago</option>
+        <option value="delego">Delego</option>
+        <option value="elimino">Elimino</option>
+      </select>
+      <button class="del-btn" onclick="delRow('deleg',${id})">×</button>
+    </div>`;
+  } else if(type==="energy"){
+    html = `<div class="dynrow energy" data-id="${id}">
+      <input type="text" placeholder="Ej: reunión de status diaria" oninput="updateDyn('energy',${id},'activity',this.value)">
+      <div class="energy-toggle">
+        <input type="radio" name="energy-${id}" id="energy-${id}-plus" value="+" onchange="updateDyn('energy',${id},'sign','+')"><label class="plus" for="energy-${id}-plus">+ energía</label>
+        <input type="radio" name="energy-${id}" id="energy-${id}-minus" value="-" onchange="updateDyn('energy',${id},'sign','-')"><label class="minus" for="energy-${id}-minus">− energía</label>
+      </div>
+      <button class="del-btn" onclick="delRow('energy',${id})">×</button>
+    </div>`;
+  } else if(type==="plan"){
+    html = `<div class="dynrow plan" data-id="${id}">
+      <input type="text" placeholder="Acción concreta que podrías tomar" oninput="updateDyn('plan',${id},'action',this.value)">
+      <div class="mini-slider">
+        <input type="range" min="1" max="5" value="3" style="flex:1" oninput="updateDyn('plan',${id},'impact',+this.value);this.nextElementSibling.textContent=this.value">
+        <span>3</span>
+      </div>
+      <div class="mini-slider">
+        <input type="range" min="1" max="5" value="3" style="flex:1" oninput="updateDyn('plan',${id},'ease',+this.value);this.nextElementSibling.textContent=this.value">
+        <span>3</span>
+      </div>
+      <button class="del-btn" onclick="delRow('plan',${id})">×</button>
+    </div>`;
+  }
+  container.insertAdjacentHTML("beforeend", html);
+  const stateKey = ({conv:"ex5",roles:"ex6",deleg:"ex7",energy:"ex8",plan:"ex10"})[type];
+  const defaults = ({
+    conv:{id,text:"",impact:3},
+    roles:{id,task:"",owner:"",clarity:3,duplicated:false},
+    deleg:{id,task:"",decision:"yo"},
+    energy:{id,activity:"",sign:""},
+    plan:{id,action:"",impact:3,ease:3}
+  })[type];
+  state[stateKey].push(defaults);
+}
+function delRow(type,id){
+  document.querySelector(`.dynrow.${type}[data-id="${id}"]`)?.remove();
+  const stateKey = ({conv:"ex5",roles:"ex6",deleg:"ex7",energy:"ex8",plan:"ex10"})[type];
+  state[stateKey] = state[stateKey].filter(r => r.id !== id);
+}
+function updateDyn(type,id,field,val){
+  const stateKey = ({conv:"ex5",roles:"ex6",deleg:"ex7",energy:"ex8",plan:"ex10"})[type];
+  const row = state[stateKey].find(r => r.id === id);
+  if(row) row[field] = val;
+}
+
+/* ================== NAVIGATION ================== */
+function startFlow(){
+  document.getElementById("hero").style.display="none";
+  document.getElementById("progressWrap").style.display="block";
+  document.getElementById("navRow").style.display="flex";
+  goTo(1);
+}
+
+function goTo(n){
+  state.current = n;
+  document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+  if(n>=1 && n<=10){
+    document.querySelector(`.step[data-step="${n}"]`).classList.add("active");
+    document.getElementById("progressFill").style.width = ((n-1)/10*100)+"%";
+    document.getElementById("stepName").textContent = stepNames[n];
+    document.getElementById("stepNum").textContent = n;
+    document.getElementById("prevBtn").style.visibility = n===1 ? "hidden" : "visible";
+    document.getElementById("nextBtn").textContent = n===10 ? "Ver mis resultados →" : "Siguiente →";
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function prevStep(){ if(state.current>1) goTo(state.current-1); }
+function nextStep(){
+  if(state.current<10) goTo(state.current+1);
+  else showResults();
+}
+
+/* ================== SCORING ================== */
+const avg = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+const inv = v => 6 - v; // for friction (lower friction = higher score)
+
+function computeScores(){
+  const r = {};
+
+  // Block F: average of termómetro (ex1) + inverted friction (ex2) + inverted critical moments (ex3)
+  const ex1Vals = Object.values(state.ex1);
+  const ex2Vals = Object.values(state.ex2).map(inv);
+  const ex3Vals = Object.values(state.ex3).map(inv);
+  r.f = {
+    termometro: avg(ex1Vals),
+    fricciones: avg(ex2Vals),
+    momentos: avg(ex3Vals),
+    score: avg([...ex1Vals, ...ex2Vals, ...ex3Vals]),
+    radar: {
+      labels: sliderDefs.ex1.map(d=>d.name),
+      values: sliderDefs.ex1.map(d => state.ex1[d.key])
+    },
+    raw: {ex1:state.ex1,ex2:state.ex2,ex3:state.ex3}
+  };
+
+  // Block L: ex4 average + ex5 (conversaciones evitadas, count + impact)
+  const ex4Vals = Object.values(state.ex4);
+  const ex5Filled = state.ex5.filter(c => (c.text||"").trim());
+  const ex5ImpactAvg = ex5Filled.length ? avg(ex5Filled.map(c=>c.impact)) : 0;
+  // Penalty: each conversation avoided with impact 4-5 reduces score
+  let convPenalty = 0;
+  ex5Filled.forEach(c => { if(c.impact >=4) convPenalty += 0.4; else if(c.impact===3) convPenalty += 0.2; });
+  convPenalty = Math.min(convPenalty, 2);
+  const lScore = Math.max(1, avg(ex4Vals) - convPenalty/2);
+  r.l = {
+    autoDiag: avg(ex4Vals),
+    conversacionesEvitadas: ex5Filled.length,
+    impactoPromedio: ex5ImpactAvg,
+    score: lScore,
+    radar: {
+      labels: sliderDefs.ex4.map(d=>d.name),
+      values: sliderDefs.ex4.map(d => state.ex4[d.key])
+    },
+    raw: {ex4:state.ex4, ex5:ex5Filled}
+  };
+
+  // Block O: ex6 (claridad de roles + duplicaciones) + ex7 (% delegación)
+  const ex6Filled = state.ex6.filter(r => (r.task||"").trim());
+  const claridadRoles = ex6Filled.length ? avg(ex6Filled.map(r=>r.clarity)) : 3;
+  const duplicadas = ex6Filled.filter(r => r.duplicated).length;
+  const noDuplicadasScore = ex6Filled.length ? Math.max(1, 5 - (duplicadas/ex6Filled.length)*4) : 3;
+
+  const ex7Filled = state.ex7.filter(r => (r.task||"").trim());
+  const totalEx7 = ex7Filled.length || 1;
+  const yoCount = ex7Filled.filter(r=>r.decision==="yo").length;
+  const delegoCount = ex7Filled.filter(r=>r.decision==="delego").length;
+  const eliminoCount = ex7Filled.filter(r=>r.decision==="elimino").length;
+  const yoPercent = ex7Filled.length ? yoCount/totalEx7*100 : 50;
+  // <40% = 5, 40-70 = 3, >70 = 1
+  let delegacionScore = 3;
+  if(yoPercent < 40) delegacionScore = 5;
+  else if(yoPercent <= 70) delegacionScore = 3.5 - (yoPercent-40)/30*1;
+  else delegacionScore = Math.max(1, 2.5 - (yoPercent-70)/30*1.5);
+  const eliminacionScore = ex7Filled.length ? Math.min(5, 2 + eliminoCount/totalEx7 * 6) : 3;
+
+  r.o = {
+    claridadRoles,
+    duplicaciones: duplicadas,
+    noDuplicadasScore,
+    yoPercent,
+    delegacionScore,
+    eliminacionScore,
+    score: avg([claridadRoles, noDuplicadasScore, delegacionScore, eliminacionScore]),
+    radar: {
+      labels: ["Claridad roles","Sin duplicaciones","Delegación","Eliminación ruido","Distribución"],
+      values: [claridadRoles, noDuplicadasScore, delegacionScore, eliminacionScore, Math.max(1, 5 - yoPercent/25)]
+    },
+    raw: {ex6:ex6Filled, ex7:ex7Filled}
+  };
+
+  // Block W: ex8 (energy balance) + ex9 (flow del equipo)
+  const ex8Filled = state.ex8.filter(r => (r.activity||"").trim() && r.sign);
+  const plus = ex8Filled.filter(r => r.sign === "+").length;
+  const minus = ex8Filled.filter(r => r.sign === "-").length;
+  const totalEx8 = ex8Filled.length || 1;
+  // ratio plus/total: 0% = 1, 50% = 3, 100% = 5
+  const energyBalance = ex8Filled.length ? 1 + (plus/totalEx8)*4 : 3;
+  const ex9Vals = Object.values(state.ex9);
+  r.w = {
+    energyBalance,
+    plus,
+    minus,
+    flowAvg: avg(ex9Vals),
+    score: avg([energyBalance, ...ex9Vals]),
+    radar: {
+      labels: sliderDefs.ex9.map(d=>d.name),
+      values: sliderDefs.ex9.map(d => state.ex9[d.key])
+    },
+    raw: {ex8:ex8Filled, ex9:state.ex9}
+  };
+
+  r.global = avg([r.f.score, r.l.score, r.o.score, r.w.score]);
+  return r;
+}
+
+/* ================== DIAGNOSIS COPY ================== */
+function levelOf(score){
+  if(score < 2.5) return "red";
+  if(score < 3.7) return "yellow";
+  return "green";
+}
+
+function diagF(s){
+  const lvl = levelOf(s.score);
+  if(lvl==="red") return {lvl, title:"Sistema bloqueado", body:"Hay fricción emocional + estructural fuerte. Riesgo: desmotivación, fuga de talento, bajo rendimiento. Lo prioritario es descomprimir antes de pedir más."};
+  if(lvl==="yellow") return {lvl, title:"Sistema inestable", body:"El equipo funciona a medias y depende mucho del contexto. Hay fricciones intermitentes que conviene mapear y atacar antes que se vuelvan crónicas."};
+  return {lvl, title:"Sistema saludable", body:"Buen clima base. Cuidá que no sea “armonía falsa” (silencio confundido con acuerdo). Sostenete con conversaciones difíciles bien hechas."};
+}
+function diagL(s){
+  const lvl = levelOf(s.score);
+  if(lvl==="red") return {lvl, title:"Líder bloqueador", body:`Centralizás, evitás conflictos y generás dependencia. ${s.conversacionesEvitadas>=3 ? "Tenés varias conversaciones evitadas con alto impacto — ahí está la palanca." : "Empezá por soltar control en una decisión a la semana."}`};
+  if(lvl==="yellow") return {lvl, title:"Líder inconsistente", body:"A veces habilitás, a veces bloqueás. El equipo no sabe con qué versión tuya se va a encontrar. La consistencia es lo que falta."};
+  return {lvl, title:"Líder habilitador", body:"Generás autonomía, confianza y claridad. Tu trabajo ahora es sostener — y desafiar la armonía falsa con conversaciones difíciles bien dadas."};
+}
+function diagO(s){
+  const lvl = levelOf(s.score);
+  if(lvl==="red"){
+    let body = "Hay caos operativo: roles confusos y/o sobrecarga del líder.";
+    if(s.yoPercent > 70) body += ` Estás haciendo el ${Math.round(s.yoPercent)}% de las tareas — sos el cuello de botella.`;
+    return {lvl, title:"Alto desorden", body};
+  }
+  if(lvl==="yellow") return {lvl, title:"Desorden parcial", body:`Hay ineficiencia. Probable foco: ${s.duplicaciones>0 ? "tareas duplicadas" : "claridad de responsabilidades"}. Empezá por una sola.`};
+  return {lvl, title:"Buen diseño", body:"Roles claros y delegación balanceada. Aprovechá esta base para abordar el plano humano (cultura, energía)."};
+}
+function diagW(s){
+  const lvl = levelOf(s.score);
+  if(lvl==="red") return {lvl, title:"Energía negativa dominante", body:`Riesgo de desgaste / burnout. ${s.minus > s.plus ? `${s.minus} actividades drenantes vs ${s.plus} energizantes.` : ""} Reducir actividades drenantes pesa más que sumar nuevas.`};
+  if(lvl==="yellow") return {lvl, title:"Sostenibilidad media", body:"Hay potencial sin explotar. El equipo no está en flow pero tampoco quemado. Mejorar foco y reconocimiento suele dar el mayor salto."};
+  return {lvl, title:"Equipo en flow", body:"Energía positiva, foco, autonomía. Sostené el diseño que está funcionando y documentá por qué."};
+}
+
+function lineamientos(scores){
+  const out = [];
+  // From doc rules
+  if(scores.f.raw.ex1.confianza < 3) out.push("Score bajo en confianza → trabajar seguridad psicológica (espacios donde se pueda decir lo difícil sin costo).");
+  if(scores.f.raw.ex1.autonomia < 3) out.push("Score bajo en autonomía → revisar cuánto control estás reteniendo como líder.");
+  if(scores.f.raw.ex1.claridad < 3) out.push("Score bajo en claridad → revisar diseño organizativo: roles, responsabilidades, decisiones.");
+
+  // Type-dominant from ex2
+  const ex2 = scores.f.raw.ex2;
+  const ex2Max = Math.max(...Object.values(ex2));
+  if(ex2Max >= 4){
+    if(ex2.miedo === ex2Max) out.push("Fricción emocional alta → invertí en conversaciones difíciles + liderazgo cercano. Cultura defensiva.");
+    if(ex2.burocracia === ex2Max) out.push("Fricción operativa alta → simplificar procesos. Una aprobación menos por semana.");
+    if(ex2.confusion === ex2Max) out.push("Fricción estructural alta → definir roles y autoridad para decidir.");
+    if(ex2.sobrecarga === ex2Max) out.push("Fricción energética alta → rediseñar carga de trabajo y priorización.");
+  }
+
+  // Leadership
+  if(scores.l.raw.ex4.delego < 3) out.push("Bajo en delegación → soltar control. Empezá delegando 1 decisión esta semana.");
+  if(scores.l.raw.ex4.feedback < 3) out.push("Bajo en feedback → empezá por conversaciones simples (1:1 de 15 min).");
+  if(scores.l.raw.ex4.escucho < 3) out.push("Bajo en escucha → generar espacios donde escuchar sea la única tarea.");
+
+  // Conversations
+  if(scores.l.raw.ex5.length >= 2) out.push(`Tenés ${scores.l.raw.ex5.length} conversaciones evitadas pendientes → empezá por UNA, la de mayor impacto, esta semana.`);
+
+  // Organization
+  if(scores.o.duplicaciones > 0) out.push(`${scores.o.duplicaciones} tarea(s) duplicada(s) detectada(s) → definir un único responsable.`);
+  if(scores.o.yoPercent > 70) out.push(`Estás como cuello de botella (${Math.round(scores.o.yoPercent)}% de tareas en "yo hago") → delegar 1 tarea por semana, eliminar tareas sin valor.`);
+
+  // Flow
+  if(scores.w.minus > scores.w.plus) out.push(`Más actividades drenantes (${scores.w.minus}) que energizantes (${scores.w.plus}) → empezar reduciendo, no sumando.`);
+  if(scores.w.raw.ex9.foco < 3) out.push("Bajo foco → revisar reuniones e interrupciones (suele ser ahí donde se va el día).");
+  if(scores.w.raw.ex9.reconocimiento < 3) out.push("Bajo reconocimiento → 1 reconocimiento específico por semana, en público o privado.");
+
+  if(out.length === 0) out.push("Tu sistema está saludable en líneas generales. El próximo nivel es desafiarlo: ¿qué conversación clave estás esperando para tener?");
+  return out;
+}
+
+function globalVerdict(score){
+  if(score < 2.5) return {cls:"red", title:"Equipo en zona crítica", body:"El contexto está bloqueando al equipo. La buena noticia: identificar el contexto es 80% del trabajo. La salida es sistemática, no heroica."};
+  if(score < 3.7) return {cls:"yellow", title:"Potencial sin desbloquear", body:"Hay un equipo capaz que el contexto está conteniendo. Cambios chicos en lugares correctos pueden generar saltos grandes."};
+  return {cls:"green", title:"Equipo en flow", body:"Buen diseño de contexto. Tu trabajo ahora es sostener, refinar y prevenir la armonía falsa. Cuidado con la complacencia."};
+}
+
+/* ================== RESULTS RENDER ================== */
+let chartInstances = {};
+
+function showResults(){
+  document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+  document.getElementById("navRow").style.display="none";
+  document.getElementById("progressWrap").style.display="none";
+  document.getElementById("results").classList.add("active");
+  document.getElementById("progressFill").style.width = "100%";
+
+  const scores = computeScores();
+
+  // Global gauge
+  const g = scores.global;
+  document.getElementById("globalScore").textContent = g.toFixed(1);
+  const circumference = 2 * Math.PI * 92;
+  const offset = circumference - (g/5) * circumference;
+  setTimeout(()=> document.getElementById("gaugeFg").style.strokeDashoffset = offset, 100);
+
+  const v = globalVerdict(g);
+  const verdictEl = document.getElementById("globalVerdict");
+  verdictEl.textContent = v.title;
+  verdictEl.className = "verdict " + v.cls;
+  document.getElementById("globalSummary").textContent = v.body;
+
+  // Block scores
+  ["f","l","o","w"].forEach(b => {
+    document.getElementById("score"+b.toUpperCase()).textContent = scores[b].score.toFixed(1);
+    const diag = ({f:diagF,l:diagL,o:diagO,w:diagW})[b](scores[b]);
+    const insightEl = document.getElementById("insight"+b.toUpperCase());
+    insightEl.className = "insight " + diag.lvl;
+    insightEl.innerHTML = `<strong>${diag.title}</strong>${diag.body}`;
+  });
+
+  // Render radars
+  renderRadar("radarF", scores.f.radar, "#ef4444");
+  renderRadar("radarL", scores.l.radar, "#f59e0b");
+  renderRadar("radarO", scores.o.radar, "#22c55e");
+  renderRadar("radarW", scores.w.radar, "#f5a3c7");
+
+  // Lineamientos
+  const lines = lineamientos(scores);
+  document.getElementById("lineamientosList").innerHTML = lines.map(l => `<li>${l}</li>`).join("");
+
+  // Top actions
+  const actions = state.ex10.filter(a => (a.action||"").trim()).map(a => ({
+    ...a, priority: a.impact * a.ease
+  })).sort((a,b) => b.priority - a.priority).slice(0, 3);
+
+  const actionsHtml = actions.length === 0
+    ? `<div class="action-card"><div class="num">·</div><div class="body"><h4>Sin acciones cargadas</h4><div class="meta">Volvé a la última pantalla y agregá al menos 3 acciones concretas para priorizarlas.</div></div></div>`
+    : actions.map((a,i) => `
+      <div class="action-card">
+        <div class="num">${i+1}</div>
+        <div class="body">
+          <h4>${escapeHtml(a.action)}</h4>
+          <div class="meta">Impacto ${a.impact}/5 · Facilidad ${a.ease}/5</div>
+        </div>
+        <div class="badge">Score ${a.priority}/25</div>
+      </div>
+    `).join("");
+  document.getElementById("topActions").innerHTML = actionsHtml;
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function escapeHtml(s){ return (s||"").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function renderRadar(canvasId, data, color){
+  if(chartInstances[canvasId]) chartInstances[canvasId].destroy();
+  const ctx = document.getElementById(canvasId).getContext("2d");
+  const hexToRgba = (hex,a) => {
+    const n = parseInt(hex.slice(1),16);
+    return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+  };
+  chartInstances[canvasId] = new Chart(ctx, {
+    type: "radar",
+    data: {
+      labels: data.labels,
+      datasets: [{
+        data: data.values,
+        backgroundColor: hexToRgba(color, 0.18),
+        borderColor: color,
+        borderWidth: 2,
+        pointBackgroundColor: color,
+        pointBorderColor: "#16161c",
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { display:false }, tooltip:{ backgroundColor:"#16161c", borderColor:"#26262f", borderWidth:1 } },
+      scales: {
+        r: {
+          min: 0, max: 5,
+          ticks: { stepSize:1, display:false, color:"#666", backdropColor:"transparent" },
+          grid: { color:"rgba(255,255,255,.07)" },
+          angleLines: { color:"rgba(255,255,255,.07)" },
+          pointLabels: { color:"#bbb", font:{ size:11, family:"Inter" } }
+        }
+      }
+    }
+  });
+}
+
+function restart(){
+  if(!confirm("¿Querés volver a empezar? Se borrarán las respuestas actuales.")) return;
+  location.reload();
+}
+
+</script>
+</body>
+</html>
